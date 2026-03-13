@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第６章出入管理等</title>
+<style>
+:root{
+  --bd:#0077b6;--bm:#00b4d8;--bl:#90e0ef;--bp:#caf0f8;
+  --g:#f0f8ff;--tx:#1a2a3a;--gn:#2dc653;--rd:#e63946;
+  --ye:#e69900;--pu:#7b2d8b;--or:#e67e22;
+  --sh:0 4px 24px rgba(0,119,182,.12)
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Hiragino Sans','Meiryo','Yu Gothic UI',sans-serif;
+  background:linear-gradient(160deg,#dff3ff 0%,#f5fbff 55%,#e4f4ff 100%);
+  color:var(--tx);min-height:100vh}
+
+/* ══ HEADER ══ */
+header{background:linear-gradient(135deg,#002855 0%,#0057a8 45%,#00aadd 100%);
+  color:#fff;position:relative;overflow:hidden}
+.hi{max-width:960px;margin:0 auto;padding:48px 24px 92px;text-align:center;position:relative;z-index:1}
+.badge{display:inline-block;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.4);
+  border-radius:999px;padding:7px 22px;font-size:12.5px;letter-spacing:2px;margin-bottom:16px}
+.hero-icons{font-size:42px;margin-bottom:14px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+.hero-icons span{animation:bob 2.5s ease-in-out infinite}
+.hero-icons span:nth-child(2){animation-delay:.25s}
+.hero-icons span:nth-child(3){animation-delay:.5s}
+.hero-icons span:nth-child(4){animation-delay:.75s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+header h1{font-size:clamp(18px,3.8vw,36px);font-weight:900;line-height:1.3;
+  margin-bottom:10px;text-shadow:0 2px 14px rgba(0,0,0,.3)}
+header p.sub{font-size:13px;opacity:.88;line-height:1.7}
+.waves{position:absolute;bottom:0;left:0;width:100%;line-height:0}
+.wa{width:200%;height:64px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 64'%3E%3Cpath fill='%23dff3ff' d='M0,32C180,64,360,0,540,32C720,64,900,0,1080,32C1260,64,1350,16,1440,32L1440,64L0,64Z'/%3E%3C/svg%3E") repeat-x bottom;
+  background-size:720px 64px;animation:wv 7s linear infinite}
+@keyframes wv{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* ══ ALERT ══ */
+.alert-strip{background:linear-gradient(90deg,#c0392b,#e74c3c);color:#fff;
+  text-align:center;padding:10px 16px;font-size:13px;font-weight:700;letter-spacing:.5px}
+
+/* ══ TOC ══ */
+nav.toc{max-width:960px;margin:-30px auto 0;padding:0 16px;position:relative;z-index:10}
+.toc-box{background:#fff;border-radius:18px;box-shadow:var(--sh);display:flex;flex-wrap:wrap;overflow:hidden}
+.ti{flex:1 1 130px;padding:13px 8px;text-align:center;text-decoration:none;
+  color:var(--bd);font-size:12px;font-weight:700;
+  border-right:1px solid #e8f2fa;border-bottom:1px solid #e8f2fa;
+  display:flex;flex-direction:column;align-items:center;gap:4px;transition:background .2s}
+.ti:hover{background:var(--bp)}
+.ti .tic{font-size:22px}
+.ti .tch{font-size:13px;font-weight:900;color:var(--bd)}
+.ti .tin{font-size:10px;color:#999;font-weight:600}
+
+/* ══ MAIN ══ */
+main{max-width:960px;margin:36px auto 70px;padding:0 16px;
+  display:flex;flex-direction:column;gap:32px}
+
+/* ══ CARD ══ */
+.card{background:#fff;border-radius:22px;box-shadow:var(--sh);overflow:hidden}
+.top-bar{height:5px;width:100%}
+.top-bar.bl{background:linear-gradient(90deg,var(--bd),var(--bm),var(--bl))}
+.top-bar.gn{background:linear-gradient(90deg,#1a8a40,var(--gn),#a8e6ba)}
+.top-bar.ye{background:linear-gradient(90deg,#7a5200,var(--ye),#ffe08a)}
+.top-bar.rd{background:linear-gradient(90deg,#b02030,var(--rd),#f9b8be)}
+.top-bar.pu{background:linear-gradient(90deg,#4a1060,var(--pu),#d9b8f5)}
+.ch{padding:20px 28px 16px;display:flex;align-items:center;gap:14px}
+.cn{width:50px;height:50px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.cn.bl{background:linear-gradient(135deg,var(--bd),var(--bm))}
+.cn.gn{background:linear-gradient(135deg,#1a8a40,var(--gn))}
+.cn.ye{background:linear-gradient(135deg,#7a5200,var(--ye))}
+.cn.rd{background:linear-gradient(135deg,#b02030,var(--rd))}
+.cn.pu{background:linear-gradient(135deg,#4a1060,var(--pu))}
+.ch-num{font-size:10.5px;font-weight:700;letter-spacing:2px;opacity:.55;margin-bottom:3px}
+.ch-title{font-size:18px;font-weight:900;color:var(--tx)}
+.ch-sub{font-size:12px;color:#6688aa;margin-top:3px}
+.cb{padding:22px 28px;border-top:2px solid var(--bp)}
+
+/* ══ SECTION DIVIDER ══ */
+.dv{display:flex;align-items:center;gap:10px;margin:18px 0 14px}
+.dv::before,.dv::after{content:'';flex:1;height:2px;background:var(--bp)}
+.dv span{font-size:12.5px;font-weight:700;color:var(--bd);white-space:nowrap;padding:0 4px}
+
+/* ══ GRID ══ */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:660px){.g2,.g3{grid-template-columns:1fr}}
+
+/* ══ MINI CARDS ══ */
+.mc{border-radius:13px;padding:15px;border:2px solid transparent}
+.mc.bl{background:var(--bp);border-color:var(--bl)}
+.mc.gn{background:#eafaf0;border-color:#a8e6ba}
+.mc.rd{background:#fff0f0;border-color:#f5b8b8}
+.mc.ye{background:#fffbea;border-color:#ffe08a}
+.mc.pu{background:#f8eeff;border-color:#d9b8f5}
+.mc.or{background:#fff4ea;border-color:#f5cba0}
+.mc.wh{background:var(--g);border-color:#dce8f5}
+.mc.pk{background:#fff0f5;border-color:#f5b8d0}
+.mc .mi{font-size:22px;margin-bottom:7px;display:block}
+.mc .ml{font-size:11px;font-weight:700;letter-spacing:1px;margin-bottom:5px;opacity:.65}
+.mc .mh{font-size:14.5px;font-weight:800;margin-bottom:5px}
+.mc .mt{font-size:13px;line-height:1.75;color:#334}
+
+/* ══ POINT BANNERS ══ */
+.pb{border-radius:11px;padding:13px 17px;display:flex;align-items:flex-start;gap:12px;
+  font-size:13.5px;font-weight:700;line-height:1.6}
+.pb .bi{font-size:22px;flex-shrink:0;margin-top:1px}
+.pb.bl{background:linear-gradient(90deg,#e0f0ff,#caf0f8);color:var(--bd);border-left:5px solid var(--bm)}
+.pb.rd{background:#fff0f0;color:var(--rd);border-left:5px solid var(--rd)}
+.pb.gn{background:#eafaf0;color:#1a7a3c;border-left:5px solid var(--gn)}
+.pb.ye{background:#fffbea;color:#7a5200;border-left:5px solid var(--ye)}
+.pb.or{background:#fff4ea;color:#7a3000;border-left:5px solid var(--or)}
+.pb.pu{background:#f8eeff;color:#5a1a6a;border-left:5px solid var(--pu)}
+.pb.pk{background:#fff0f5;color:#8a1a3a;border-left:5px solid #d04070}
+
+/* ══ CHECKLIST ══ */
+.cl{list-style:none;display:flex;flex-direction:column;gap:8px}
+.cl li{display:flex;align-items:flex-start;gap:9px;
+  padding:10px 13px;background:var(--g);border-radius:9px;
+  font-size:13px;line-height:1.65}
+.cl li::before{content:'✅';font-size:14px;flex-shrink:0;margin-top:1px}
+.cl li.w::before{content:'⚠️'}
+.cl li.n::before{content:'🚫'}
+.cl li.i::before{content:'💡'}
+.cl li.p::before{content:'📋'}
+.cl li.r::before{content:'🔧'}
+.cl li.k::before{content:'🔑'}
+.cl li.c::before{content:'🧹'}
+.cl li.t::before{content:'🚻'}
+
+/* ══ FLOW ══ */
+.flow{display:flex;flex-direction:column}
+.fi{display:flex;gap:13px;align-items:flex-start}
+.fli{display:flex;flex-direction:column;align-items:center}
+.fd{width:14px;height:14px;border-radius:50%;background:var(--bd);flex-shrink:0;margin-top:3px}
+.fc{width:3px;flex:1;background:var(--bl);min-height:20px}
+.fb{padding-bottom:17px;flex:1}
+.fb h4{font-size:14px;font-weight:800;margin-bottom:4px}
+.fb p{font-size:13px;line-height:1.65;color:#445}
+.ft{display:inline-block;color:#fff;border-radius:999px;padding:2px 11px;
+  font-size:11px;font-weight:700;margin-bottom:5px}
+.ft.b{background:var(--bd)}.ft.g{background:var(--gn)}.ft.r{background:var(--rd)}
+.ft.y{background:var(--ye)}.ft.o{background:var(--or)}.ft.p{background:var(--pu)}.ft.k{background:#444}
+
+/* ══ STEPS ══ */
+.st{display:flex;flex-direction:column;gap:11px}
+.s{display:flex;gap:13px;align-items:flex-start;
+  padding:13px 15px;border-radius:11px;background:var(--g)}
+.s.bl{border-left:4px solid var(--bm)}
+.s.gn{border-left:4px solid var(--gn)}
+.s.rd{border-left:4px solid var(--rd)}
+.s.ye{border-left:4px solid var(--ye)}
+.s.pu{border-left:4px solid var(--pu)}
+.sn{width:30px;height:30px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,var(--bm),var(--bd));
+  color:#fff;font-weight:900;font-size:13px;
+  display:flex;align-items:center;justify-content:center}
+.sc h4{font-size:14px;font-weight:800;margin-bottom:4px}
+.sc p{font-size:12.5px;line-height:1.65;color:#445}
+
+/* ══ TABLE ══ */
+.tb{width:100%;border-collapse:collapse;font-size:13px;border-radius:12px;overflow:hidden}
+.tb thead tr{background:linear-gradient(90deg,var(--bd),var(--bm));color:#fff}
+.tb thead th{padding:10px 12px;text-align:left;font-weight:700}
+.tb tbody tr:nth-child(even){background:var(--bp)}
+.tb tbody tr:nth-child(odd){background:#fff}
+.tb tbody td{padding:10px 12px;vertical-align:top;line-height:1.55}
+.tag{display:inline-block;border-radius:5px;padding:2px 8px;font-size:11px;font-weight:700}
+.tag.bl{background:var(--bp);color:var(--bd)}
+.tag.gn{background:#eafaf0;color:#1a7a3c}
+.tag.rd{background:#fff0f0;color:var(--rd)}
+.tag.ye{background:#fffbea;color:#7a5200}
+.tag.pu{background:#f8eeff;color:#5a1a6a}
+
+/* ══ SPECIAL BOX ══ */
+.spec-box{border-radius:14px;padding:16px 18px;border:2px solid}
+.spec-box.school{background:#fff9e6;border-color:#ffd060}
+.spec-box.warn{background:#fff0f0;border-color:#f5b8b8}
+.spec-box.info{background:#e8f7ff;border-color:#90d4f0}
+.spec-box h4{font-size:14px;font-weight:800;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.spec-box p,.spec-box li{font-size:13px;line-height:1.7;color:#334}
+.spec-box ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:6px}
+.spec-box ul li::before{content:'→ ';color:var(--bd);font-weight:700}
+
+/* ══ ROLE CARDS ══ */
+.role-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:600px){.role-grid{grid-template-columns:1fr}}
+.role-card{border-radius:14px;padding:16px;text-align:center;border:2px solid}
+.role-card.a{background:#e0f0ff;border-color:var(--bl)}
+.role-card.b{background:#eafaf0;border-color:#a8e6ba}
+.role-card.c{background:#fff4ea;border-color:#f5cba0}
+.role-card .ri{font-size:32px;margin-bottom:8px;display:block}
+.role-card .rn{font-size:13.5px;font-weight:900;color:var(--bd);margin-bottom:4px}
+.role-card .rp{font-size:12px;color:#445;line-height:1.6}
+.role-badge{display:inline-block;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:700;
+  background:var(--bd);color:#fff;margin-bottom:6px}
+
+/* ══ KEY BOX ══ */
+.key-box{background:linear-gradient(135deg,#2c1a6e,#4a2d9a);color:#fff;
+  border-radius:16px;padding:20px 22px}
+.key-box h3{font-size:15px;font-weight:900;margin-bottom:12px;opacity:.9}
+.key-box ul{list-style:none;display:flex;flex-direction:column;gap:9px}
+.key-box ul li{font-size:13px;line-height:1.65;padding-left:22px;position:relative}
+.key-box ul li::before{content:'🔑';position:absolute;left:0;top:0}
+
+/* ══ FOOTER ══ */
+footer{text-align:center;padding:36px 16px;color:#7a9ab5;font-size:13px}
+footer strong{color:var(--bd)}
+.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mt20{margin-top:20px}
+.gap8{display:flex;flex-direction:column;gap:8px}
+.gap12{display:flex;flex-direction:column;gap:12px}
+</style>
+</head>
+<body>
+
+<div class="alert-strip">
+  🚨 緊急時 → 救急・火災：<strong>119</strong>（迷ったら #7119）　警察：<strong>110</strong>　教育委員会学校支援課：<strong>03-5307-0764</strong> 🚨
+</div>
+
+<header>
+  <div class="hi">
+    <div class="badge">令和版 ｜ 施設警備業務テキスト</div>
+    <div class="hero-icons">
+      <span>🚪</span><span>🔄</span><span>🔑</span><span>👤</span>
+    </div>
+    <h1>第６章<br>出入管理等</h1>
+    <p class="sub">
+      ①：出入管理　／　②：巡回の方法　／　③：鍵の取り扱い　／　④：不審者・不審物対応<br>
+      杉並区プール開放 監視員・管理者向け 令和版
+    </p>
+  </div>
+  <div class="waves"><div class="wa"></div></div>
+</header>
+
+<nav class="toc">
+  <div class="toc-box">
+    <a class="ti" href="#s6">
+      <span class="tic">🚪</span>
+      <span class="tch">①</span>
+      <span>出入管理</span>
+      <span class="tin">受付・入場確認</span>
+    </a>
+    <a class="ti" href="#s7">
+      <span class="tic">🔄</span>
+      <span class="tch">②</span>
+      <span>巡回の方法</span>
+      <span class="tin">更衣室・トイレ</span>
+    </a>
+    <a class="ti" href="#s8">
+      <span class="tic">🔑</span>
+      <span class="tch">③</span>
+      <span>鍵の取り扱い</span>
+      <span class="tin">学校鍵管理</span>
+    </a>
+    <a class="ti" href="#s9">
+      <span class="tic">👤</span>
+      <span class="tch">④</span>
+      <span>不審者・不審物</span>
+      <span class="tin">発見時の対処</span>
+    </a>
+  </div>
+</nav>
+
+<main>
+
+<!-- ████ ①：出入管理 ████ -->
+<section class="card" id="s6">
+  <div class="top-bar bl"></div>
+  <div class="ch">
+    <div class="cn bl">🚪</div>
+    <div class="ch-text">
+      <div class="ch-num">CHAPTER 01</div>
+      <div class="ch-title">①｜出入管理</div>
+      <div class="ch-sub">受付・入場確認・案内誘導・利用資格の確認</div>
+    </div>
+  </div>
+  <div class="cb">
+
+    <!-- 利用資格 -->
+    <div class="dv"><span>👥 利用できる人・利用料金</span></div>
+    <div class="g2 mt8" style="margin-bottom:16px">
+      <div class="mc bl">
+        <span class="mi">✅</span>
+        <div class="ml">利用資格</div>
+        <div class="mh">杉並区 在住・在勤・在学の方</div>
+        <ul class="cl" style="gap:6px">
+          <li>小学３年生以下は<strong>水着着用の16歳以上の保護者同伴</strong>が必要（保護者１名につき２名まで）</li>
+          <li class="w">夜間プール18:30以降は小4・5・6年も保護者のロビー待機が必要</li>
+          <li class="n">区外の人・在住在勤在学でない人は利用不可</li>
+        </ul>
+      </div>
+      <div class="mc ye">
+        <span class="mi">💴</span>
+        <div class="ml">利用料金</div>
+        <div class="mh">一人一回 200円</div>
+        <ul class="cl" style="gap:6px">
+          <li>付添い者にも料金がかかります</li>
+          <li class="gn" style="background:#eafaf0">区内在住・在学の<strong>中学生以下の子どもは無料</strong></li>
+          <li class="i">有料・無料の判断は受付で確実に行う</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 入場ルートの案内 -->
+    <div class="dv"><span>🗺️ 入場ルートの案内（高円寺学園特有のケース）</span></div>
+    <div class="gap12 mt8" style="margin-bottom:16px">
+      <div class="spec-box school">
+        <h4>🏫 児童昇降口から入ってくる子どもたち</h4>
+        <p>高円寺学園の子どもたちの中には、<strong>児童用昇降口から入り、自分の下駄箱に靴を入れてからプールに向かう</strong>子がいます。この動線は把握したうえで受付・監視を行ってください。</p>
+      </div>
+      <div class="spec-box info">
+        <h4>🛗 校舎側（エレベーター右側）から来た児童・生徒への対応</h4>
+        <ul>
+          <li>校舎側から入ってきた場合、<strong>プール開放専用の入口の場所を案内</strong>し、開放用入口から入るよう誘導してください</li>
+          <li>丁寧に、しかし確実に正規の入口を使用させること</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 受付票の記入 -->
+    <div class="dv"><span>📋 受付票の記入・確認手順</span></div>
+    <div class="st mt8" style="margin-bottom:16px">
+      <div class="s bl">
+        <div class="sn">①</div>
+        <div class="sc">
+          <h4>受付票に記入してもらう</h4>
+          <p>氏名・電話番号を記入させ、「在住・在勤・在学」欄にチェックを入れてもらう。小学生・中学生は学年も記入させ、有料か無料かを判断する。</p>
+        </div>
+      </div>
+      <div class="s bl">
+        <div class="sn">②</div>
+        <div class="sc">
+          <h4>緊急連絡先の確認（重要）</h4>
+          <p>受付票には<strong>保護者の電話番号</strong>を記入してもらう。分からない場合は「一緒に来た友達の保護者の電話番号」を記入してもらう。それも分からない場合は<strong>所属学校名</strong>を記入してもらう。</p>
+        </div>
+      </div>
+      <div class="s bl">
+        <div class="sn">③</div>
+        <div class="sc">
+          <h4>ロッカーキーの貸出</h4>
+          <p>ロッカーキーを渡し、受付票の「鍵の番号」欄に番号を記入。返却時は欄内に「レ」を表示する。</p>
+        </div>
+      </div>
+      <div class="s bl">
+        <div class="sn">④</div>
+        <div class="sc">
+          <h4>入場券の発行・時刻記入</h4>
+          <p>有料と判断した利用者から使用料を収納し、入場券を交付。受付票・入場券に入場時刻を記入してから交付し、退場時に入場券を回収する旨を説明する。</p>
+        </div>
+      </div>
+      <div class="s bl">
+        <div class="sn">⑤</div>
+        <div class="sc">
+          <h4>注意事項の周知・入場案内</h4>
+          <p>注意事項を熟読するよう促し、装身具（ヘアピン・ピアス・ネックレス・指輪・時計等）は外すよう指示。眼鏡は監視員が預かる旨を説明。コンタクト使用者にはゴーグルを指示。</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 夜間18:30以降の対応 -->
+    <div class="dv"><span>🌙 18:30以降 小4・5・6年生の利用について</span></div>
+    <div class="spec-box school mt8" style="margin-bottom:16px">
+      <h4>🪑 保護者がロビーで待機していれば利用可</h4>
+      <ul>
+        <li>保護者がロビーで待機していることを確認したうえで入場を認める</li>
+        <li><strong>ロビーで待機している保護者のトイレ使用は不可</strong></li>
+        <li>受付に案内看板を設置済み（利用者にご確認いただく）</li>
+      </ul>
+    </div>
+
+    <!-- 入場を断るケース -->
+    <div class="dv"><span>🚫 入場を断るケース・定員管理</span></div>
+    <div class="g2 mt8" style="margin-bottom:16px">
+      <div class="mc rd">
+        <span class="mi">🚫</span>
+        <div class="ml">入場を断る場合</div>
+        <ul class="cl">
+          <li class="n">飲酒・不衛生と明らかに認められる者</li>
+          <li class="n">杉並区在住・在勤・在学でない人</li>
+          <li class="n">指示に従わない・注意事項を無視する者</li>
+          <li class="n">遊泳不適格と判断される者</li>
+        </ul>
+      </div>
+      <div class="mc ye">
+        <span class="mi">👥</span>
+        <div class="ml">定員管理</div>
+        <div class="mh">男女各50名（計100名）</div>
+        <ul class="cl">
+          <li class="w">ロッカーの数の関係で男50名・女50名が上限</li>
+          <li class="i">定員超過の場合は入場制限を行う</li>
+          <li class="i">定員超過情報は公式Xでも発信（利用者への問い合わせ対応に活用）</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 中止時の料金返還 -->
+    <div class="dv"><span>🌧️ 悪天候等による中止時の料金返還</span></div>
+    <table class="tb mt8" style="margin-bottom:16px">
+      <thead><tr><th>状況</th><th>対応</th></tr></thead>
+      <tbody>
+        <tr><td>入場から<strong>1時間以上</strong>経過している場合</td><td>原則として<span class="tag rd">料金の返還なし</span></td></tr>
+        <tr><td>入場から<strong>1時間未満</strong>の場合</td><td><span class="tag ye">料金の半額を返還</span>し、入場券を回収後「半額返還」と「事由」を記入</td></tr>
+      </tbody>
+    </table>
+
+    <div class="pb bl">
+      <span class="bi">💡</span>
+      <span>集計は毎日の閉場後、発券枚数・回収した入場券の枚数から売上金を算出し、集金現金と照合。一致確認後、所定の袋に入れて管理責任者に引き継ぐ。当日の集計に回収した入場券を必ず添付すること。</span>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ████ ②：巡回 ████ -->
+<section class="card" id="s7">
+  <div class="top-bar gn"></div>
+  <div class="ch">
+    <div class="cn gn">🔄</div>
+    <div class="ch-text">
+      <div class="ch-num">CHAPTER 02</div>
+      <div class="ch-title">②巡回の方法</div>
+      <div class="ch-sub">プールサイド・更衣室・トイレ・施設全体の安全確認</div>
+    </div>
+  </div>
+  <div class="cb">
+
+    <div class="pb gn mt8" style="margin-bottom:16px">
+      <span class="bi">🎯</span>
+      <span>巡回は「いないかな」ではなく<strong>「必ずチェックする」姿勢</strong>で。利用者の少ない時こそ緊張感が緩みやすい。常に注意を維持すること。</span>
+    </div>
+
+    <!-- プールサイド監視 -->
+    <div class="dv"><span>🏊 プールサイドの監視</span></div>
+    <div class="g2 mt8" style="margin-bottom:16px">
+      <ul class="cl">
+        <li>水面を常に注視し、溺れている人がいないか確認</li>
+        <li>溺れた人を発見したら<strong>笛を長く吹き</strong>、他の監視員に知らせて直ちに救助</li>
+        <li>他の監視員と連絡を取り合い<strong>死角を作らない</strong></li>
+        <li>プールサイドを走る・飛び込み等の違反行為に注意</li>
+      </ul>
+      <ul class="cl">
+        <li class="w">危険区域（排水口周り等）は事前に決めておく</li>
+        <li class="w">利用者が少ない時こそ緊張感が緩みやすい、特に注意</li>
+        <li class="i">プール底の検査は休息時間に実施する</li>
+        <li class="n">監視中のスマートフォン操作・私語・持ち場離脱は厳禁</li>
+      </ul>
+    </div>
+
+    <!-- 更衣室巡回 -->
+    <div class="dv"><span>👗 更衣室の巡回（重要）</span></div>
+    <div class="pb ye mt8" style="margin-bottom:12px">
+      <span class="bi">📌</span>
+      <span>案内係から戻る際、<strong>自身の性別の更衣室に点検で入る</strong>こと。これは巡回業務であり休憩ではない。責任者は「休憩中だからきれいにしなくていい」等の指示をしないこと。</span>
+    </div>
+    <div class="g2 mt8" style="margin-bottom:16px">
+      <div class="mc ye">
+        <span class="mi">🔍</span>
+        <div class="ml">更衣室チェック項目</div>
+        <ul class="cl">
+          <li>半開きのロッカーは<strong>中身を点検してから閉める</strong>（子どもの視線の高さにある半開きロッカーは<strong>ケガの原因</strong>になる。ロッカー荒らしの可能性も）</li>
+          <li class="w">落し物・具合の悪そうな人がいないか確認</li>
+          <li class="w">子どもたちが遊んでいないか確認</li>
+          <li class="r">ロッカーが水浸し・汚れていないか確認。汚れていたら掃除（時間がかかる場合は責任者に一声）</li>
+          <li class="n">倒れている人・不審者がいないか</li>
+        </ul>
+      </div>
+      <div class="mc gn">
+        <span class="mi">🚪</span>
+        <div class="ml">更衣室の終了後の処置（主事室より）</div>
+        <ul class="cl">
+          <li class="r">換気扇は<strong>つけたまま</strong>にする</li>
+          <li class="n">扇風機は<strong>止める</strong></li>
+          <li>内側（プール側）のドアは<strong>開放</strong>する</li>
+          <li class="k">その他の窓などは<strong>すべて施錠</strong></li>
+          <li class="i">不明な点は管理責任者に確認すること</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- トイレ巡回 -->
+    <div class="dv"><span>🚻 トイレの巡回</span></div>
+    <div class="mc wh mt8" style="margin-bottom:16px">
+      <ul class="cl">
+        <li class="t">清潔が保たれているか常に確認する</li>
+        <li class="t">具合の悪い人がいないか確認する</li>
+        <li class="w">不審者は<strong>長時間利用</strong>も考えられる。滞在時間が異常に長い場合は声かけ・確認を行う</li>
+        <li class="i">トイレ巡回の状況は次の担当者へ<strong>確実に引き継ぐ</strong>こと</li>
+      </ul>
+    </div>
+
+    <!-- 遊泳の流れ -->
+    <div class="dv"><span>🔄 遊泳前後の指示事項</span></div>
+    <div class="g2 mt8" style="margin-bottom:16px">
+      <div class="mc bl">
+        <span class="mi">▶️</span>
+        <div class="ml">遊泳前に必ず実施</div>
+        <ul class="cl">
+          <li>プールに入る前に<strong>必ずシャワー</strong>を浴びさせる</li>
+          <li>遊泳前に<strong>必ず準備体操</strong>を行わせる</li>
+        </ul>
+      </div>
+      <div class="mc gn">
+        <span class="mi">⏹️</span>
+        <div class="ml">遊泳後に必ず実施</div>
+        <ul class="cl">
+          <li>整理体操・洗眼（特に子ども）・うがいを励行させる</li>
+          <li>シャワーを浴びるよう指示する</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="pb rd">
+      <span class="bi">⚠️</span>
+      <span>監視の過失は<strong>従事者の責任も問われることがあります</strong>。「見ていた」だけでなく「きちんと確認できていた」状態を常に維持すること。特に児童・幼児は細心の注意が必要。</span>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ████ ③：鍵の取り扱い ████ -->
+<section class="card" id="s8">
+  <div class="top-bar ye"></div>
+  <div class="ch">
+    <div class="cn ye">🔑</div>
+    <div class="ch-text">
+      <div class="ch-num">CHAPTER 03</div>
+      <div class="ch-title">③｜鍵の取り扱い</div>
+      <div class="ch-sub">学校の鍵・ロッカーキー・管理と引き継ぎ</div>
+    </div>
+  </div>
+  <div class="cb">
+
+    <div class="pb rd mt8" style="margin-bottom:16px">
+      <span class="bi">🔑</span>
+      <span>鍵は<strong>学校の施設管理に直結する重要物品</strong>。紛失・破損は施設全体に影響する。取り扱いは最大限の注意を払うこと。</span>
+    </div>
+
+    <!-- 学校の鍵 -->
+    <div class="dv"><span>🏫 学校の鍵（施設鍵）の管理</span></div>
+    <div class="key-box mt8" style="margin-bottom:16px">
+      <h3>🔑 学校の鍵の取り扱い原則</h3>
+      <ul>
+        <li>午前9時までに<strong>学校職員から鍵を受け取り</strong>、プール門扉の開閉を行う</li>
+        <li>開放終了・戸締り完了後に<strong>学校職員へ鍵を返却</strong>する</li>
+        <li>鍵の確認時に<strong>何度も繰り返し回したり強く回すことで破損の危険</strong>がある。丁寧に扱うこと</li>
+        <li><strong>不要な部屋の開閉はしない</strong>（「暑いから」という理由での不要な扉の開放も不可）</li>
+        <li>鍵の保管状況・受け渡し状況は<strong>必ず次の担当者に引き継ぐ</strong></li>
+      </ul>
+    </div>
+
+    <!-- ロッカーキー -->
+    <div class="dv"><span>🗝️ 利用者へのロッカーキーの管理</span></div>
+    <div class="g2 mt8" style="margin-bottom:16px">
+      <div class="mc pu">
+        <span class="mi">🔄</span>
+        <div class="ml">鍵とタグの交換方式</div>
+        <div class="mh">紛失リスク防止のため「鍵⇔タグ」交換</div>
+        <div class="mt">利用者への鍵の貸出は<strong>タグと交換</strong>する方式で管理する。鍵の紛失を防ぐための重要な運用ルール。</div>
+      </div>
+      <div class="mc bl">
+        <span class="mi">📍</span>
+        <div class="ml">鍵の保管場所</div>
+        <div class="mh">受付 または シャワー室で預かる</div>
+        <ul class="cl" style="gap:6px">
+          <li class="k">鍵は受付またはシャワー室で預かる</li>
+          <li class="k">受付票の「鍵の番号」欄に番号を記入</li>
+          <li class="k">返却時は「鍵の番号」欄に「レ」を表示</li>
+          <li class="i">鍵の状況は<strong>引き継ぎ時に必ず確認</strong>する</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- NG行動 -->
+    <div class="pb rd" style="margin-bottom:12px">
+      <span class="bi">🚫</span>
+      <span>鍵の取り扱いでは<strong>「なんとなく大丈夫だろう」は禁物</strong>。紛失・破損は施設への損害となり、警備員・業者双方の責任問題になる。</span>
+    </div>
+
+    <div class="g2">
+      <div class="mc rd">
+        <span class="mi">❌</span>
+        <div class="ml">鍵の取り扱いNG行動</div>
+        <ul class="cl">
+          <li class="n">鍵を確認する際に何度も繰り返し回す</li>
+          <li class="n">鍵を強く回す・無理に開けようとする</li>
+          <li class="n">不要な部屋・エリアの扉を開ける</li>
+          <li class="n">暑いからといって不要な扉を開放する</li>
+          <li class="n">鍵の引き継ぎを口頭だけで済ませる</li>
+        </ul>
+      </div>
+      <div class="mc gn">
+        <span class="mi">✅</span>
+        <div class="ml">正しい鍵の取り扱い</div>
+        <ul class="cl">
+          <li class="k">受け取り・返却は必ず記録に残す</li>
+          <li class="k">鍵の員数確認は丁寧に・確実に行う</li>
+          <li class="i">鍵に関する異常（紛失・破損・不具合）は即座に管理責任者に報告</li>
+          <li class="i">引き継ぎ時は鍵の所在・状態を確実に次の担当者へ伝える</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ████ ④：不審者・不審物 ████ -->
+<section class="card" id="s9">
+  <div class="top-bar rd"></div>
+  <div class="ch">
+    <div class="cn rd">👤</div>
+    <div class="ch-text">
+      <div class="ch-num">CHAPTER 04</div>
+      <div class="ch-title">④｜不審者・不審物への対処</div>
+      <div class="ch-sub">冷静な判断・複数対応・適切な通報</div>
+    </div>
+  </div>
+  <div class="cb">
+
+    <!-- 大前提 -->
+    <div class="pb ye mt8" style="margin-bottom:16px">
+      <span class="bi">💡</span>
+      <span>「不審者」とは<strong>こちらから見て確認が取れていないために不審に見えるだけ</strong>であり、この段階では容疑者ではありません。まず冷静に確認・声かけを行い、段階的に対応することが原則です。</span>
+    </div>
+
+    <!-- 不審者の見分け方 -->
+    <div class="dv"><span>🔍 不審者・不審行動の判断基準</span></div>
+    <div class="g3 mt8" style="margin-bottom:16px">
+      <div class="mc rd">
+        <span class="mi">👁️</span>
+        <div class="ml">行動の異変</div>
+        <ul class="cl" style="gap:6px">
+          <li class="w">目的なくうろつく・同じ場所を繰り返し歩く</li>
+          <li class="w">他の利用者を執拗に観察・撮影する（挙動不審な者は特に更衣室周辺を重点的にチェック）</li>
+          <li class="w">スタッフを見ると避けるような動き</li>
+        </ul>
+      </div>
+      <div class="mc ye">
+        <span class="mi">👔</span>
+        <div class="ml">外見・持物の異変</div>
+        <ul class="cl" style="gap:6px">
+          <li class="w">季節・場所にそぐわない服装・持ち物</li>
+          <li class="w">大きなバッグ・不自然な荷物をプール内に持込</li>
+          <li class="w">入場資格の確認ができない人物</li>
+        </ul>
+      </div>
+      <div class="mc pu">
+        <span class="mi">😠</span>
+        <div class="ml">態度・発言の異変</div>
+        <ul class="cl" style="gap:6px">
+          <li class="w">攻撃的・威圧的な言動</li>
+          <li class="w">施設のルールを無視し続ける</li>
+          <li class="w">退去を求めても応じない</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 対応フロー -->
+    <div class="dv"><span>🔄 不審者発見時の対応フロー</span></div>
+    <div class="flow mt8" style="margin-bottom:16px">
+      <div class="fi">
+        <div class="fli"><div class="fd" style="background:var(--pu)"></div><div class="fc"></div></div>
+        <div class="fb">
+          <div class="ft p">STEP 1</div>
+          <h4>🟣 発見・特徴の記録</h4>
+          <p>性別・年齢・服装・体格・行動をすぐにメモ。<strong>一人で行動せず</strong>、他の監視員・スタッフに「不審者がいる」と伝える。</p>
+        </div>
+      </div>
+      <div class="fi">
+        <div class="fli"><div class="fd" style="background:var(--bd)"></div><div class="fc"></div></div>
+        <div class="fb">
+          <div class="ft b">STEP 2</div>
+          <h4>🔵 管理責任者へ即報告</h4>
+          <p>「いつ・どこで・どんな人物が・何をしているか」を5W1Hで報告。指示を仰いだうえで次の対応を決定する。</p>
+        </div>
+      </div>
+      <div class="fi">
+        <div class="fli"><div class="fd" style="background:var(--ye)"></div><div class="fc"></div></div>
+        <div class="fb">
+          <div class="ft y">STEP 3</div>
+          <h4>🟡 穏やかな声かけ・確認</h4>
+          <p>「いらっしゃいませ。ご用件はありますか？」と冷静・丁寧に声をかける。相手を興奮させない言葉遣いで確認する。確認が取れれば問題なし。確認が取れない場合は次のステップへ。</p>
+        </div>
+      </div>
+      <div class="fi">
+        <div class="fli"><div class="fd" style="background:var(--or)"></div><div class="fc"></div></div>
+        <div class="fb">
+          <div class="ft o">STEP 4</div>
+          <h4>🟠 退去要求</h4>
+          <p>「こちらは入場許可が必要なエリアです。ご退場をお願いします。」と穏やかに、しかし毅然とした態度で退去を求める。</p>
+        </div>
+      </div>
+      <div class="fi">
+        <div class="fli"><div class="fd" style="background:var(--rd)"></div><div class="fc"></div></div>
+        <div class="fb">
+          <div class="ft r">STEP 5</div>
+          <h4>🔴 退去拒否・危険行動 → 即110番</h4>
+          <p>退去を拒否・暴力的な言動・凶器の所持が疑われる場合は直ちに<strong>110番通報</strong>。単独での制圧は絶対に行わない。</p>
+        </div>
+      </div>
+      <div class="fi">
+        <div class="fli"><div class="fd" style="background:#444"></div></div>
+        <div class="fb">
+          <div class="ft k">STEP 6</div>
+          <h4>⬛ 事後の記録・報告書作成</h4>
+          <p>対応した時刻・内容・特徴・警察への情報提供内容を詳細に記録する。</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 不審物 -->
+    <div class="dv"><span>📦 不審物を発見した場合</span></div>
+    <div class="pb ye mt8" style="margin-bottom:12px">
+      <span class="bi">📦</span>
+      <span>最近は<strong>宅配の誤配</strong>なども考えられます。不審物だと断定する前に状況を慎重に見極めること。ただし、<strong>不用意に触れる以外に、確認せず捨てた場合も罪に問われる可能性</strong>があります。慎重に対応してください。</span>
+    </div>
+    <div class="g2 mt8">
+      <div class="mc rd">
+        <span class="mi">🛑</span>
+        <div class="ml">絶対にやってはいけないこと</div>
+        <ul class="cl">
+          <li class="n">不審物に触れる・動かす・開ける</li>
+          <li class="n">近くで匂いを嗅いだり覗き込む</li>
+          <li class="n">携帯電話を不審物のそばで使用する</li>
+          <li class="n">一人で判断して<strong>捨てる・処分する</strong>（罪に問われる可能性あり）</li>
+          <li class="n">「ただの忘れ物だろう」と放置する</li>
+        </ul>
+      </div>
+      <div class="mc bl">
+        <span class="mi">📋</span>
+        <div class="ml">正しい対応手順</div>
+        <ul class="cl">
+          <li>発見した位置・外観を記録（安全な距離から）</li>
+          <li>周囲に<strong>半径5m以上の立入禁止</strong>措置</li>
+          <li>管理責任者に即報告・必要に応じて110番通報</li>
+          <li class="i">宅配の誤配・忘れ物の可能性も含めて慎重に判断する</li>
+          <li class="i">更衣室・ロッカー周辺では忘れ物との区別に特に注意</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <strong>第６章｜出入管理等</strong><br>
+  杉並区教育委員会 学校支援課 学校開放担当 準拠
+</footer>
+
+</body>
+</html>
